@@ -1,0 +1,15 @@
+-- A.M STORE database schema
+-- Create/select the target database in phpMyAdmin first, then import this file.
+-- This format works on shared cPanel hosting where CREATE DATABASE is restricted.
+
+CREATE TABLE IF NOT EXISTS admins (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, username VARCHAR(80) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS products (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(160) NOT NULL, category VARCHAR(80) NOT NULL DEFAULT 'Hoodies', price DECIMAL(10,2) NOT NULL, description TEXT NOT NULL, front_image VARCHAR(255) NOT NULL, back_image VARCHAR(255) NOT NULL, sizes VARCHAR(100) NOT NULL DEFAULT 'M,L,XL', color_options VARCHAR(200) NOT NULL DEFAULT 'Black,White', stock INT UNSIGNED NOT NULL DEFAULT 0, active TINYINT(1) NOT NULL DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY unique_product_name_category (name,category), INDEX(active,category)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS orders (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, customer_name VARCHAR(120) NOT NULL, phone VARCHAR(20) NOT NULL, city VARCHAR(100) NOT NULL, address VARCHAR(500) NOT NULL, total DECIMAL(10,2) NOT NULL, status ENUM('Pending','Confirmed','Shipped','Delivered','Cancelled') NOT NULL DEFAULT 'Pending', payment_method VARCHAR(40) NOT NULL DEFAULT 'Cash on delivery', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX(status,created_at)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS order_items (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, order_id BIGINT UNSIGNED NOT NULL, product_id INT UNSIGNED NULL, product_name VARCHAR(160) NOT NULL, price DECIMAL(10,2) NOT NULL, size VARCHAR(20) NOT NULL, color VARCHAR(60) NOT NULL, quantity INT UNSIGNED NOT NULL, CONSTRAINT fk_order_items_order FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE, CONSTRAINT fk_order_items_product FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE SET NULL) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS contact_messages (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL, phone VARCHAR(20) NOT NULL, message VARCHAR(1500) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX(created_at)) ENGINE=InnoDB;
+
+INSERT IGNORE INTO products (name,category,price,description,front_image,back_image,sizes,color_options,stock) VALUES
+('Paradise V1 Graphic Hoodie','Hoodies',590,'A quiet front graphic meets a dreamlike back print. An oversized everyday layer with a contrast that feels like its name.','designs/bliss_front.png','designs/bliss_back.png','M,L,XL','Black,White',30),
+('Hell Graphic Hoodie','Hoodies',590,'A monochrome portrait and red Arabic calligraphy give this oversized hoodie its edge. Original front and back artwork.','designs/hell_front.png','designs/hell_back.png','M,L,XL','Black,White',25),
+('Paradise V2 Graphic Hoodie','Hoodies',590,'A familiar cartoon world reframed through distressed artwork and red calligraphy, printed across both sides.','designs/paradise_front.png','designs/paradise_back.png','M,L,XL','Black,White',25);
+
